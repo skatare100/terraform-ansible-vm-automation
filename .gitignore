@@ -1,0 +1,19 @@
+# Terraform local files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+crash.log
+# Local VM files
+*.vmx
+*.vmxf
+*.vmdk
+*.nvram
+*.vmsd
+*.vmsn
+*.vmem
+*.log
+# Ansible
+*.retry

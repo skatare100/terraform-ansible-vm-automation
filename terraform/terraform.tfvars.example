@@ -1,0 +1,2 @@
+vmrun_path = "C:/Program Files (x86)/VMware/VMware Workstation/vmrun.exe"
+vmx_path   = "C:/VMs/Ubuntu/Ubuntu.vmx"
