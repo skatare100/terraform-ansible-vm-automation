@@ -2,8 +2,24 @@
 - name: Configure the Linux VM
   hosts: vm_hosts
   become: true
-  gather_facts: true
+  # Facts are gathered explicitly after the SSH wait below; gathering them
+  # up front would fail while a freshly started VM is still booting.
+  gather_facts: false
+  vars:
+    ssh_wait_timeout_seconds: 300
+  pre_tasks:
+    - name: Wait for SSH to become reachable
+      become: false
+      ansible.builtin.wait_for_connection:
+        delay: 5
+        timeout: "{{ ssh_wait_timeout_seconds }}"
+
+    - name: Gather facts once the guest is reachable
+      ansible.builtin.setup:
+
   tasks:
+    # Debian/Ubuntu guests only: this playbook uses apt. Other distributions
+    # need their own package tasks (dnf/yum/apk) before this will work.
     - name: Refresh apt package metadata
       ansible.builtin.apt:
         update_cache: true

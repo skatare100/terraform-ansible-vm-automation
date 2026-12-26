@@ -8,7 +8,7 @@ It does not create a VM from scratch or provision VirtualBox infrastructure. Cre
 - Windows with VMware Workstation installed.
 - Terraform 1.4 or later.
 - Ansible available in a Linux/WSL or other supported control environment.
-- An existing Linux guest with SSH enabled and a user/key configured.
+- An existing Debian/Ubuntu Linux guest with SSH enabled and a user/key configured. The Ansible playbook uses apt, so other distributions are not supported yet.
 - Network connectivity from the Ansible control host to the guest.
 
 ## Run
@@ -16,11 +16,11 @@ It does not create a VM from scratch or provision VirtualBox infrastructure. Cre
 2. Copy terraform/terraform.tfvars.example to terraform/terraform.tfvars and set the local paths.
 3. From terraform/, run terraform init, terraform fmt -check, terraform validate, terraform plan, and terraform apply.
 4. Copy ansible/inventory.example.ini to ansible/inventory.ini and replace the example IP, SSH user, and key path.
-5. Install any required Ansible collections and run ansible-playbook -i ansible/inventory.ini ansible/playbook.yml.
+5. Install any required Ansible collections and run ansible-playbook -i ansible/inventory.ini ansible/playbook.yml. The playbook waits up to 5 minutes for SSH to become reachable, so it can be run straight after terraform apply while the guest is still booting.
 6. When finished, run terraform destroy from the Terraform directory to request a graceful VM stop.
 
 ## Behavior and limitations
-Terraform invokes VMware vmrun.exe through a local PowerShell provisioner. This is workstation automation, not a cloud-portable module. The VM must already exist and both paths must be valid on the Windows machine running Terraform. Terraform does not manage virtual hardware or disks.
+Terraform invokes VMware vmrun.exe through a local PowerShell provisioner. After apply, terraform output shows the configured paths and the Ansible next step; Terraform does not discover the guest IP or verify actual VM power state, so the inventory address must be correct. This is workstation automation, not a cloud-portable module. The VM must already exist and both paths must be valid on the Windows machine running Terraform. Terraform does not manage virtual hardware or disks.
 
 Provisioner-based lifecycle actions can fail if the workstation is offline or VMware cannot be invoked. Review the plan before applying it.
 
