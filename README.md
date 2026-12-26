@@ -1,20 +1,33 @@
- Terraform + Ansible VM Automation  
+# VMware VM automation with Terraform and Ansible
 
-### Streamlining Virtual Machine Provisioning with Terraform & Ansible  
+This project demonstrates a local Windows workflow that starts and stops an existing VMware Workstation virtual machine with Terraform, then configures a reachable Linux guest with Ansible.
 
-This project leverages **Terraform** for infrastructure automation and **Ansible** for configuration management, enabling seamless VirtualBox VM provisioning. The goal is to eliminate manual setup and standardize deployments using Infrastructure as Code (IaC).  
+It does not create a VM from scratch or provision VirtualBox infrastructure. Create the VM in VMware Workstation first and provide its local .vmx path.
 
----
+## Prerequisites
+- Windows with VMware Workstation installed.
+- Terraform 1.4 or later.
+- Ansible available in a Linux/WSL or other supported control environment.
+- An existing Linux guest with SSH enabled and a user/key configured.
+- Network connectivity from the Ansible control host to the guest.
 
-##  Features  
-- **Infrastructure as Code (IaC)** – Define, provision, and manage VMs with Terraform.  
-- **Automated Configuration** – Use Ansible to set up and configure the VM post-deployment.  
-- **Reproducibility** – Ensures consistent and repeatable infrastructure deployment.  
-- **Local Environment** – Runs entirely on VirtualBox, avoiding cloud costs.  
+## Run
+1. Create or import your Linux VM in VMware Workstation.
+2. Copy terraform/terraform.tfvars.example to terraform/terraform.tfvars and set the local paths.
+3. From terraform/, run terraform init, terraform fmt -check, terraform validate, terraform plan, and terraform apply.
+4. Copy ansible/inventory.example.ini to ansible/inventory.ini and replace the example IP, SSH user, and key path.
+5. Install any required Ansible collections and run ansible-playbook -i ansible/inventory.ini ansible/playbook.yml.
+6. When finished, run terraform destroy from the Terraform directory to request a graceful VM stop.
 
----
+## Behavior and limitations
+Terraform invokes VMware vmrun.exe through a local PowerShell provisioner. This is workstation automation, not a cloud-portable module. The VM must already exist and both paths must be valid on the Windows machine running Terraform. Terraform does not manage virtual hardware or disks.
 
-##  Project Structure  
- terraform-ansible-vm-automation │──  main.tf # Terraform script for VM provisioning │──  playbook.yml # Ansible playbook for automated setup │──  inventory # Ansible inventory file │──  README.md # Project documentation
+Provisioner-based lifecycle actions can fail if the workstation is offline or VMware cannot be invoked. Review the plan before applying it.
 
+## Security
+Local VM descriptors, Terraform state, backups, provider caches, and machine-specific variables are excluded from version control. Never commit SSH private keys, credentials, or VM disks. Keep real inventory and terraform.tfvars files local.
 
+Terraform state may contain sensitive metadata. Use protected remote state for shared workflows. Removing state from the latest commit does not erase earlier history; review history and rotate any credentials that may have been exposed.
+
+## Validation
+GitHub Actions checks Terraform formatting/validation and Ansible playbook syntax. It does not start a VM or connect to a guest.
